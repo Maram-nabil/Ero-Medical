@@ -1,0 +1,171 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login / Register – ERO MEDICAL</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="navbarSlot"></div>
+
+<section class="auth-page">
+  <div class="container" style="padding:0 24px">
+    <div class="auth-container">
+      <!-- Side Panel -->
+      <div class="auth-side">
+        <div style="font-size:48px;margin-bottom:20px">❤️</div>
+        <h2>Welcome to ERO MEDICAL</h2>
+        <p>Your trusted source for professional medical supplies. Join thousands of healthcare professionals who rely on ERO MEDICAL every day.</p>
+        <div class="auth-side-features">
+          <div class="auth-side-feature"><span class="af-icon">🛡️</span> <span>ISO-certified quality products</span></div>
+          <div class="auth-side-feature"><span class="af-icon">🚚</span> <span>Fast & reliable delivery</span></div>
+          <div class="auth-side-feature"><span class="af-icon">💰</span> <span>Exclusive member discounts</span></div>
+          <div class="auth-side-feature"><span class="af-icon">📞</span> <span>24/7 customer support</span></div>
+          <div class="auth-side-feature"><span class="af-icon">🔄</span> <span>Easy 30-day returns</span></div>
+        </div>
+      </div>
+
+      <!-- Form Side -->
+      <div class="auth-form-side">
+        <div class="auth-tabs">
+          <div class="auth-tab active" onclick="switchTab('login')">Login</div>
+          <div class="auth-tab" onclick="switchTab('register')">Register</div>
+        </div>
+
+        <!-- Login Form -->
+        <div class="auth-form active" id="loginForm">
+          <h3>Welcome Back!</h3>
+          <p>Log in to your ERO MEDICAL account</p>
+
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="loginEmail" placeholder="your@email.com" required/>
+          </div>
+          <div class="form-group">
+            <label>Password *</label>
+            <div style="position:relative">
+              <input type="password" id="loginPassword" placeholder="••••••••" required style="width:100%"/>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--primary)"/> Remember me
+            </label>
+            <span class="auth-forgot">Forgot password?</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px" onclick="handleLogin()">
+            🔒 Sign In
+          </button>
+
+          <div class="auth-divider">or continue with</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <button class="btn btn-outline" style="justify-content:center;padding:11px" onclick="Toast.show('Google login coming soon!','info')">
+              G  Google
+            </button>
+            <button class="btn btn-outline" style="justify-content:center;padding:11px" onclick="Toast.show('Facebook login coming soon!','info')">
+              f  Facebook
+            </button>
+          </div>
+
+          <p style="text-align:center;font-size:13.5px;color:var(--text-mid)">
+            Don't have an account? <span style="color:var(--primary);cursor:pointer;font-weight:600" onclick="switchTab('register')">Create one</span>
+          </p>
+        </div>
+
+        <!-- Register Form -->
+        <div class="auth-form" id="registerForm">
+          <h3>Create Account</h3>
+          <p>Join ERO MEDICAL for exclusive benefits</p>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group">
+              <label>First Name *</label>
+              <input type="text" id="regFirst" placeholder="John" required/>
+            </div>
+            <div class="form-group">
+              <label>Last Name *</label>
+              <input type="text" id="regLast" placeholder="Doe" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="regEmail" placeholder="your@email.com" required/>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="regPhone" placeholder="+1 (555) 000-0000"/>
+          </div>
+          <div class="form-group">
+            <label>Password *</label>
+            <input type="password" id="regPassword" placeholder="Min. 8 characters" required minlength="8"/>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password *</label>
+            <input type="password" id="regConfirm" placeholder="Repeat password" required/>
+          </div>
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="regTerms" style="accent-color:var(--primary);margin-top:3px"/>
+            I agree to the <a href="#" style="color:var(--primary)">Terms & Conditions</a> and <a href="#" style="color:var(--primary)">Privacy Policy</a>
+          </label>
+
+          <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px" onclick="handleRegister()">
+            Create Account →
+          </button>
+          <p style="text-align:center;font-size:13.5px;color:var(--text-mid)">
+            Already have an account? <span style="color:var(--primary);cursor:pointer;font-weight:600" onclick="switchTab('login')">Sign in</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerSlot"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/components.js"></script>
+<script>
+  document.getElementById('navbarSlot').innerHTML = renderNavbar('login');
+  document.getElementById('footerSlot').innerHTML = renderFooter();
+
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((el, i) => {
+      el.classList.toggle('active', (tab === 'login' ? 0 : 1) === i);
+    });
+    document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+    document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pwd = document.getElementById('loginPassword').value;
+    if (!email || !pwd) { Toast.show('Please fill in all fields', 'error'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { Toast.show('Invalid email address', 'error'); return; }
+    Toast.show('Welcome back! Logging you in...', 'success');
+    setTimeout(() => window.location.href = 'index.html', 1500);
+  }
+
+  function handleRegister() {
+    const first = document.getElementById('regFirst').value.trim();
+    const last = document.getElementById('regLast').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pwd = document.getElementById('regPassword').value;
+    const confirm = document.getElementById('regConfirm').value;
+    const terms = document.getElementById('regTerms').checked;
+
+    if (!first || !last || !email || !pwd) { Toast.show('Please fill in all required fields', 'error'); return; }
+    if (pwd.length < 8) { Toast.show('Password must be at least 8 characters', 'error'); return; }
+    if (pwd !== confirm) { Toast.show('Passwords do not match', 'error'); return; }
+    if (!terms) { Toast.show('Please accept the Terms & Conditions', 'warning'); return; }
+
+    Toast.show(`Welcome to ERO MEDICAL, ${first}! 🎉`, 'success');
+    setTimeout(() => window.location.href = 'index.html', 1500);
+  }
+</script>
+</body>
+</html>
+

@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Track Order – ERO MEDICAL</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="navbarSlot"></div>
+
+<div class="page-hero">
+  <div class="container">
+    <h1>Track Your Order</h1>
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> <span>›</span>
+      <span>Track Order</span>
+    </div>
+  </div>
+</div>
+
+<section class="track-page">
+  <div class="container">
+    <div class="track-container">
+      <div class="track-form-card">
+        <div class="track-icon">📦</div>
+        <h2>Track Your Order</h2>
+        <p>Enter your order ID or tracking number to get real-time updates on your shipment.</p>
+        <div class="track-input-group">
+          <input type="text" id="trackInput" placeholder="e.g. MC-123456 or TRACK-7890" />
+          <button class="btn btn-primary" onclick="trackOrder()">Track →</button>
+        </div>
+        <p style="font-size:12px;color:var(--text-light);margin-top:12px">Try: <strong>MC-123456</strong> for a demo</p>
+
+        <!-- Result -->
+        <div class="track-result" id="trackResult">
+          <div class="track-status-card">
+            <div class="track-status-top">
+              <div>
+                <div style="font-size:13px;color:var(--text-mid)">Order ID</div>
+                <div style="font-size:17px;font-weight:800;color:var(--secondary)" id="trackOrderId">MC-123456</div>
+              </div>
+              <div>
+                <div style="font-size:13px;color:var(--text-mid)">Estimated Delivery</div>
+                <div style="font-size:15px;font-weight:700;color:var(--text-dark)">Dec 14, 2026</div>
+              </div>
+              <span class="track-status-badge">In Transit</span>
+            </div>
+
+            <div class="track-steps">
+              <div class="track-step done">
+                <div class="step-circle">✓</div>
+                <span>Order Placed</span>
+              </div>
+              <div class="track-step done">
+                <div class="step-circle">✓</div>
+                <span>Processing</span>
+              </div>
+              <div class="track-step active">
+                <div class="step-circle">🚚</div>
+                <span>In Transit</span>
+              </div>
+              <div class="track-step">
+                <div class="step-circle">🏠</div>
+                <span>Delivered</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order Details -->
+          <div style="background:white;border-radius:var(--border-radius);padding:24px;box-shadow:var(--shadow-sm);text-align:left">
+            <h4 style="font-size:16px;font-weight:700;color:var(--secondary);margin-bottom:16px">Shipment Details</h4>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              ${[
+                {icon:'🏭',label:'Shipped From',val:'ERO MEDICAL Warehouse, Los Angeles, CA'},
+                {icon:'📍',label:'Shipping To',val:'Customer Address, New York, NY'},
+                {icon:'🚚',label:'Carrier',val:'FedEx Priority Overnight'},
+                {icon:'🔢',label:'Tracking Number',val:'FX9876543210US'},
+              ].map(d => `
+                <div style="display:flex;align-items:flex-start;gap:14px">
+                  <span style="font-size:20px;flex-shrink:0">${d.icon}</span>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-light);margin-bottom:2px">${d.label}</div>
+                    <div style="font-size:14.5px;font-weight:600;color:var(--text-dark)">${d.val}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div style="background:white;border-radius:var(--border-radius);padding:24px;box-shadow:var(--shadow-sm);text-align:left;margin-top:16px">
+            <h4 style="font-size:16px;font-weight:700;color:var(--secondary);margin-bottom:20px">Tracking History</h4>
+            <div style="display:flex;flex-direction:column;gap:0">
+              ${[
+                {date:'Dec 11, 2026',time:'10:32 AM',event:'Package out for delivery',loc:'Brooklyn Distribution Center, NY',done:false,active:true},
+                {date:'Dec 10, 2026',time:'11:15 PM',event:'Arrived at sorting facility',loc:'JFK Airport, New York, NY',done:true,active:false},
+                {date:'Dec 10, 2026',time:'3:40 PM',event:'Departed warehouse',loc:'ERO MEDICAL Warehouse, Los Angeles, CA',done:true,active:false},
+                {date:'Dec 10, 2026',time:'9:00 AM',event:'Order processed and packed',loc:'ERO MEDICAL Fulfillment Center',done:true,active:false},
+                {date:'Dec 9, 2026',time:'2:15 PM',event:'Order confirmed',loc:'ERO MEDICAL Online Store',done:true,active:false},
+              ].map((e, i) => `
+                <div style="display:flex;gap:16px;padding-bottom:${i < 4 ? '20px' : '0'};position:relative">
+                  <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0">
+                    <div style="width:14px;height:14px;border-radius:50%;background:${e.active ? 'var(--success)' : e.done ? 'var(--primary)' : 'var(--mid-gray)'};border:2px solid ${e.active ? 'var(--success)' : e.done ? 'var(--primary)' : 'var(--mid-gray)'};box-shadow:${e.active ? '0 0 0 4px rgba(40,167,69,0.2)' : 'none'}"></div>
+                    ${i < 4 ? '<div style="width:2px;flex:1;background:var(--mid-gray);margin-top:4px"></div>' : ''}
+                  </div>
+                  <div style="padding-bottom:4px">
+                    <div style="font-size:14px;font-weight:700;color:var(--text-dark);margin-bottom:3px">${e.event}</div>
+                    <div style="font-size:12px;color:var(--text-light);margin-bottom:3px">${e.loc}</div>
+                    <div style="font-size:12px;color:var(--text-light)">${e.date} at ${e.time}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Help -->
+      <div style="margin-top:28px;background:var(--primary-xlight);border-radius:16px;padding:24px;display:flex;align-items:flex-start;gap:16px">
+        <span style="font-size:28px">💬</span>
+        <div>
+          <h4 style="font-size:16px;font-weight:700;color:var(--secondary);margin-bottom:6px">Need Help With Your Order?</h4>
+          <p style="font-size:14px;color:var(--text-mid);margin-bottom:12px">If you have any questions about your shipment, our support team is available 24/7.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a href="contact.html" class="btn btn-primary" style="padding:10px 20px;font-size:13.5px">Contact Support</a>
+            <a href="tel:+18006334227" class="btn btn-outline" style="padding:10px 20px;font-size:13.5px">📞 Call Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerSlot"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/components.js"></script>
+<script>
+  document.getElementById('navbarSlot').innerHTML = renderNavbar();
+  document.getElementById('footerSlot').innerHTML = renderFooter();
+
+  function trackOrder() {
+    const val = document.getElementById('trackInput').value.trim();
+    if (!val) {
+      Toast.show('Please enter an order ID or tracking number', 'error');
+      return;
+    }
+    document.getElementById('trackOrderId').textContent = val.toUpperCase();
+    const result = document.getElementById('trackResult');
+    result.classList.add('show');
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    Toast.show('Order found! Showing tracking details.', 'success');
+  }
+
+  // Allow Enter key
+  document.getElementById('trackInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') trackOrder();
+  });
+
+  // Auto-fill from URL
+  const params = new URLSearchParams(window.location.search);
+  const orderId = params.get('order');
+  if (orderId) {
+    document.getElementById('trackInput').value = orderId;
+    trackOrder();
+  }
+</script>
+</body>
+</html>
+

@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shopping Cart – ERO MEDICAL</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="navbarSlot"></div>
+
+<div class="page-hero">
+  <div class="container">
+    <h1>Shopping Cart</h1>
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> <span>›</span>
+      <span>Cart</span>
+    </div>
+  </div>
+</div>
+
+<section class="cart-page">
+  <div class="container" id="cartContainer"></div>
+</section>
+
+<div id="footerSlot"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/components.js"></script>
+<script>
+  document.getElementById('navbarSlot').innerHTML = renderNavbar('cart');
+  document.getElementById('footerSlot').innerHTML = renderFooter();
+
+  function renderCart() {
+    const container = document.getElementById('cartContainer');
+    const items = Store.getCartItems();
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div class="empty-cart">
+          <div class="empty-icon">🛒</div>
+          <h3>Your Cart is Empty</h3>
+          <p>Looks like you haven't added anything to your cart yet.</p>
+          <a href="shop.html" class="btn btn-primary">Continue Shopping</a>
+        </div>
+      `;
+      return;
+    }
+
+    const subtotal = Store.getCartTotal();
+    const shipping = subtotal >= 50 ? 0 : 5.99;
+    const tax = subtotal * 0.08;
+    const total = subtotal + shipping + tax;
+
+    container.innerHTML = `
+      <div class="cart-grid">
+        <!-- Items -->
+        <div>
+          <div class="cart-items">
+            <div class="cart-items-header">
+              <span>Product</span>
+              <span class="h-price">Price</span>
+              <span>Quantity</span>
+              <span class="h-total">Total</span>
+              <span></span>
+            </div>
+            ${items.map(item => `
+              <div class="cart-item" data-id="${item.id}">
+                <div class="cart-item-info">
+                  <img src="${item.image}" alt="${escapeHtml(item.name)}" onerror="this.src='https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=200&q=80'"/>
+                  <div>
+                    <a href="product.html?id=${item.id}">
+                      <div class="cart-item-name">${escapeHtml(item.name)}</div>
+                    </a>
+                    <div class="cart-item-cat">${escapeHtml(item.category)}</div>
+                  </div>
+                </div>
+                <div class="cart-item-price">${formatPrice(item.price)}</div>
+                <div class="cart-qty-controls">
+                  <button onclick="changeQty(${item.id}, ${item.qty - 1})">−</button>
+                  <span>${item.qty}</span>
+                  <button onclick="changeQty(${item.id}, ${item.qty + 1})">+</button>
+                </div>
+                <div class="cart-item-total">${formatPrice(item.price * item.qty)}</div>
+                <button class="cart-remove" onclick="removeItem(${item.id})" aria-label="Remove">✕</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap;gap:12px">
+            <a href="shop.html" class="btn btn-outline">← Continue Shopping</a>
+            <button class="btn" style="background:#fef2f2;color:#ef4444;border:2px solid #fecaca" onclick="clearCart()">🗑️ Clear Cart</button>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="cart-summary">
+          <h3>Order Summary</h3>
+
+          <div class="cart-coupon">
+            <input type="text" placeholder="Coupon code" id="couponInput"/>
+            <button onclick="applyCoupon()">Apply</button>
+          </div>
+
+          <div class="summary-row">
+            <span>Subtotal (${items.reduce((s,i)=>s+i.qty,0)} items)</span>
+            <span>${formatPrice(subtotal)}</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span>${shipping === 0 ? '<span style="color:var(--success)">FREE</span>' : formatPrice(shipping)}</span>
+          </div>
+          <div class="summary-row">
+            <span>Tax (8%)</span>
+            <span>${formatPrice(tax)}</span>
+          </div>
+          <div class="summary-row" id="discountRow" style="display:none">
+            <span>Discount</span>
+            <span style="color:var(--success)" id="discountAmount">-$0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span>${formatPrice(total)}</span>
+          </div>
+
+          ${shipping > 0 ? `<p style="font-size:12.5px;color:var(--primary);margin-bottom:16px;padding:10px;background:var(--primary-xlight);border-radius:8px">🚚 Add ${formatPrice(50 - subtotal)} more to get FREE shipping!</p>` : '<p style="font-size:12.5px;color:var(--success);margin-bottom:16px;padding:10px;background:#d1fae5;border-radius:8px">🎉 You qualify for FREE shipping!</p>'}
+
+          <a href="checkout.html" class="btn btn-primary" style="width:100%;justify-content:center">
+            Proceed to Checkout →
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
+  function changeQty(id, qty) {
+    Store.updateCartQty(id, qty);
+    renderCart();
+    updateNavCounts();
+  }
+
+  function removeItem(id) {
+    Store.removeFromCart(id);
+    Toast.show('Item removed from cart', 'warning');
+    renderCart();
+    updateNavCounts();
+  }
+
+  function clearCart() {
+    if (confirm('Are you sure you want to clear your cart?')) {
+      Store.clearCart();
+      renderCart();
+      updateNavCounts();
+    }
+  }
+
+  function applyCoupon() {
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    const validCodes = { 'SAVE10': 0.10, 'HEALTH20': 0.20, 'ERO MEDICAL5': 0.05 };
+    if (validCodes[code]) {
+      Toast.show(`Coupon "${code}" applied! ${(validCodes[code] * 100)}% off`, 'success');
+      const subtotal = Store.getCartTotal();
+      const discount = subtotal * validCodes[code];
+      const row = document.getElementById('discountRow');
+      if (row) {
+        row.style.display = 'flex';
+        document.getElementById('discountAmount').textContent = `-${formatPrice(discount)}`;
+      }
+    } else {
+      Toast.show('Invalid coupon code', 'error');
+    }
+  }
+
+  renderCart();
+</script>
+</body>
+</html>
+

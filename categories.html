@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Categories – ERO MEDICAL</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .cat-page-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      padding: 60px 0;
+    }
+    .cat-page-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+    }
+    .cat-page-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-6px); }
+    .cat-page-img {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      background: linear-gradient(135deg, var(--primary-xlight), var(--mid-gray));
+    }
+    .cat-page-info { padding: 24px; flex: 1; }
+    .cat-page-info h3 { font-size: 18px; font-weight: 800; color: var(--secondary); margin-bottom: 8px; }
+    .cat-page-info p { font-size: 14px; color: var(--text-mid); margin-bottom: 14px; }
+    .cat-page-info .cat-meta { display: flex; justify-content: space-between; align-items: center; }
+    .cat-page-info .cat-meta span { font-size: 13px; color: var(--primary); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<div id="navbarSlot"></div>
+
+<div class="page-hero">
+  <div class="container">
+    <h1>All Categories</h1>
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> <span>›</span>
+      <span>Categories</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="cat-page-grid" id="catPageGrid"></div>
+</div>
+
+<div id="footerSlot"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/components.js"></script>
+<script>
+  document.getElementById('navbarSlot').innerHTML = renderNavbar('categories');
+  document.getElementById('footerSlot').innerHTML = renderFooter();
+
+  const catDescriptions = {
+    devices: 'Professional diagnostic and monitoring equipment for clinical and home use.',
+    protective: 'Personal protective equipment including masks, gloves, gowns, and face shields.',
+    disposable: 'Single-use sterile medical supplies for safe patient care.',
+    firstaid: 'Emergency kits, bandages, antiseptics, and wound care essentials.',
+    furniture: 'Durable hospital beds, examination tables, and clinical furniture.',
+    personal: 'Daily healthcare and hygiene products for personal wellness.',
+    surgical: 'Precision surgical instruments and tools for medical procedures.'
+  };
+
+  document.getElementById('catPageGrid').innerHTML = CATEGORIES.map(c => {
+    const count = PRODUCTS.filter(p => p.categorySlug === c.slug).length;
+    return `
+      <a href="shop.html?cat=${c.slug}" class="cat-page-card">
+        <div class="cat-page-img">${c.icon}</div>
+        <div class="cat-page-info">
+          <h3>${c.name}</h3>
+          <p>${catDescriptions[c.slug] || 'Quality medical supplies for healthcare professionals.'}</p>
+          <div class="cat-meta">
+            <span>${count} Product${count !== 1 ? 's' : ''}</span>
+            <span>Browse →</span>
+          </div>
+        </div>
+      </a>
+    `;
+  }).join('');
+</script>
+</body>
+</html>
+

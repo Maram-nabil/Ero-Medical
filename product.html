@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Details – ERO MEDICAL</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="navbarSlot"></div>
+
+<div class="page-hero" style="padding:36px 0">
+  <div class="container">
+    <div class="breadcrumb" id="breadcrumb">
+      <a href="index.html">Home</a> <span>›</span>
+      <a href="shop.html">Shop</a> <span>›</span>
+      <span id="breadcrumbProduct">Product</span>
+    </div>
+  </div>
+</div>
+
+<section class="product-details">
+  <div class="container">
+    <div id="productContent">
+      <div style="text-align:center;padding:80px 20px;color:var(--text-mid)">
+        <div style="font-size:48px;margin-bottom:16px">⏳</div>
+        <p>Loading product...</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Related Products -->
+<section class="products" style="padding-top:60px">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge">You May Also Like</span>
+      <h2>Related Products</h2>
+    </div>
+    <div class="products-grid" id="relatedGrid"></div>
+  </div>
+</section>
+
+<div id="footerSlot"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/components.js"></script>
+<script>
+  document.getElementById('navbarSlot').innerHTML = renderNavbar('shop');
+  document.getElementById('footerSlot').innerHTML = renderFooter();
+
+  const params = new URLSearchParams(window.location.search);
+  const productId = parseInt(params.get('id'));
+  const product = PRODUCTS.find(p => p.id === productId);
+
+  function renderProductDetails(p) {
+    const inWishlist = Store.isInWishlist(p.id);
+    document.title = `${p.name} – ERO MEDICAL`;
+    document.getElementById('breadcrumbProduct').textContent = p.name;
+
+    document.getElementById('productContent').innerHTML = `
+      <div class="product-details-grid">
+        <!-- Gallery -->
+        <div class="product-gallery">
+          <div class="product-main-img">
+            <img src="${p.images[0]}" alt="${escapeHtml(p.name)}" id="mainProductImg" onerror="this.src='https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=600&q=80'"/>
+          </div>
+          <div class="product-thumbs">
+            ${p.images.map((img, i) => `
+              <div class="product-thumb ${i===0?'active':''}" onclick="switchImage('${img}', this)">
+                <img src="${img}" alt="Product image ${i+1}" onerror="this.src='https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=200&q=80'"/>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="product-detail-info">
+          <div class="product-detail-cat">${escapeHtml(p.category)}</div>
+          <h1>${escapeHtml(p.name)}</h1>
+          <div class="product-rating" style="margin-bottom:16px">
+            <span class="stars" style="font-size:18px">${renderStars(p.rating)}</span>
+            <span style="font-size:14px;color:var(--text-mid)">${p.rating} (${p.reviews} reviews)</span>
+          </div>
+          <div class="product-detail-price">
+            ${formatPrice(p.price)}
+            ${p.oldPrice ? `<span style="font-size:18px;font-weight:400;color:var(--text-light);text-decoration:line-through;margin-left:10px">${formatPrice(p.oldPrice)}</span>` : ''}
+            ${p.oldPrice ? `<span style="font-size:14px;font-weight:600;color:var(--success);margin-left:8px">Save ${formatPrice(p.oldPrice - p.price)}</span>` : ''}
+          </div>
+          <p class="product-detail-desc">${escapeHtml(p.description)}</p>
+
+          <div class="qty-selector">
+            <label>Quantity:</label>
+            <div class="qty-controls">
+              <button onclick="adjustQty(-1)">−</button>
+              <input type="number" id="qtyInput" value="1" min="1" max="${p.stock}"/>
+              <button onclick="adjustQty(1)">+</button>
+            </div>
+            <span style="font-size:13px;color:var(--success)">✓ ${p.stock} in stock</span>
+          </div>
+
+          <div class="product-detail-actions">
+            <button class="btn btn-primary" onclick="addToCartDetail(${p.id})">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              Add to Cart
+            </button>
+            <button class="btn btn-outline ${inWishlist?'active':''}" id="wishlistDetailBtn" onclick="toggleWishlistDetail(${p.id})">
+              ${inWishlist ? '❤️ Wishlisted' : '🤍 Wishlist'}
+            </button>
+            <a href="checkout.html" class="btn" style="background:var(--success);color:white">Buy Now</a>
+          </div>
+
+          <div class="product-detail-meta">
+            <span><strong>Category:</strong> ${escapeHtml(p.category)}</span>
+            <span><strong>SKU:</strong> MC-${String(p.id).padStart(4,'0')}</span>
+            <span><strong>Availability:</strong> <span style="color:var(--success)">In Stock (${p.stock} units)</span></span>
+            <span><strong>Shipping:</strong> Free on orders over $50</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function switchImage(src, thumb) {
+    document.getElementById('mainProductImg').src = src;
+    document.querySelectorAll('.product-thumb').forEach(t => t.classList.remove('active'));
+    thumb.classList.add('active');
+  }
+
+  function adjustQty(delta) {
+    const input = document.getElementById('qtyInput');
+    let val = parseInt(input.value) + delta;
+    val = Math.max(1, Math.min(product.stock, val));
+    input.value = val;
+  }
+
+  function addToCartDetail(id) {
+    const qty = parseInt(document.getElementById('qtyInput')?.value) || 1;
+    for (let i = 0; i < qty; i++) Store.addToCart(id, 1);
+    if (qty > 1) {
+      Store.addToCart(id, qty - 1); // Adjust since addToCart adds 1 each time
+    }
+    updateNavCounts();
+  }
+
+  function toggleWishlistDetail(id) {
+    Store.toggleWishlist(id);
+    const inWishlist = Store.isInWishlist(id);
+    const btn = document.getElementById('wishlistDetailBtn');
+    btn.textContent = inWishlist ? '❤️ Wishlisted' : '🤍 Wishlist';
+    updateNavCounts();
+  }
+
+  if (product) {
+    renderProductDetails(product);
+    // Related products (same category, excluding current)
+    const related = PRODUCTS.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4);
+    const relGrid = document.getElementById('relatedGrid');
+    if (related.length > 0) {
+      relGrid.innerHTML = related.map(p => renderProductCard(p)).join('');
+    } else {
+      const otherProducts = PRODUCTS.filter(p => p.id !== product.id).slice(0, 4);
+      relGrid.innerHTML = otherProducts.map(p => renderProductCard(p)).join('');
+    }
+  } else {
+    document.getElementById('productContent').innerHTML = `
+      <div style="text-align:center;padding:80px 20px">
+        <div style="font-size:64px;margin-bottom:20px">😕</div>
+        <h2>Product Not Found</h2>
+        <p style="color:var(--text-mid);margin-bottom:24px">The product you're looking for doesn't exist.</p>
+        <a href="shop.html" class="btn btn-primary">Back to Shop</a>
+      </div>
+    `;
+  }
+</script>
+</body>
+</html>
+
